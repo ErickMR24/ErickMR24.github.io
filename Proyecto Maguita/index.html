@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo de Ley de Ohm</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-bolt"></i> Simulador Interactivo de Ley de Ohm</h1>
+            <p>Aprende electricidad experimentando - 8 Desafíos + Calculadora Avanzada</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="free">
+                <i class="fas fa-bolt"></i> Modo Libre
+            </button>
+            <button class="mode-btn" data-mode="guided">
+                <i class="fas fa-graduation-cap"></i> Modo Guiado
+            </button>
+            <button class="mode-btn" data-mode="challenge">
+                <i class="fas fa-trophy"></i> Modo Desafío
+            </button>
+            <button class="mode-btn" data-mode="calculator">
+                <i class="fas fa-calculator"></i> Calculadora
+            </button>
+        </div>
+
+        <!-- Instructions Panel -->
+        <div class="instructions-panel" id="instructionsPanel">
+            <!-- Las instrucciones se cargan dinámicamente -->
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <h2><i class="fas fa-sliders-h"></i> Panel de Control</h2>
+                
+                <!-- Voltage Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <div class="control-title">
+                            <i class="fas fa-battery-full"></i>
+                            <span>Voltaje (V)</span>
+                        </div>
+                        <span class="control-value" id="voltageValue">9.0 V</span>
+                    </div>
+                    <input type="range" id="voltageSlider" min="1" max="12" step="0.1" value="9" class="slider yellow">
+                    <div class="slider-labels">
+                        <span>1V</span>
+                        <span>12V</span>
+                    </div>
+                </div>
+
+                <!-- Resistance Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <div class="control-title">
+                            <i class="fas fa-resistance"></i>
+                            <span>Resistencia (R)</span>
+                        </div>
+                        <span class="control-value" id="resistanceValue">50 Ω</span>
+                    </div>
+                    <input type="range" id="resistanceSlider" min="1" max="100" step="1" value="50" class="slider green">
+                    <div class="slider-labels">
+                        <span>1Ω</span>
+                        <span>100Ω</span>
+                    </div>
+                </div>
+
+                <!-- Circuit Switch -->
+                <div class="control-group" id="circuitControl">
+                    <label>Interruptor del Circuito</label>
+                    <button class="switch-btn" id="circuitSwitch">
+                        <i class="fas fa-pause"></i> Circuito Abierto
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons" id="actionButtons">
+                    <button class="action-btn save-btn" id="saveBtn">
+                        <i class="fas fa-plus"></i> Guardar
+                    </button>
+                    <button class="action-btn reset-btn" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reiniciar
+                    </button>
+                </div>
+
+                <!-- Meters -->
+                <div class="meters" id="meters">
+                    <div class="meter current">
+                        <span class="meter-label">Corriente (I)</span>
+                        <span class="meter-value" id="currentValue">0.0000 A</span>
+                    </div>
+                    <div class="meter power">
+                        <span class="meter-label">Potencia (P)</span>
+                        <span class="meter-value" id="powerValue">0.000 W</span>
+                    </div>
+                </div>
+
+                <!-- Calculator Panel -->
+                <div class="calculator-panel" id="calculatorPanel" style="display: none;">
+                    <h3><i class="fas fa-calculator"></i> Calculadora Rápida</h3>
+                    <div class="calculator-form">
+                        <div class="calc-input-group">
+                            <label><i class="fas fa-bolt"></i> Voltaje (V)</label>
+                            <input type="number" id="calcVoltage" placeholder="Ej: 12" step="0.1">
+                            <select id="calcVoltageUnit">
+                                <option value="V">V</option>
+                                <option value="mV">mV</option>
+                                <option value="kV">kV</option>
+                            </select>
+                        </div>
+                        <div class="calc-input-group">
+                            <label><i class="fas fa-tachometer-alt"></i> Corriente (I)</label>
+                            <input type="number" id="calcCurrent" placeholder="Ej: 0.5" step="0.01">
+                            <select id="calcCurrentUnit">
+                                <option value="A">A</option>
+                                <option value="mA">mA</option>
+                                <option value="kA">kA</option>
+                            </select>
+                        </div>
+                        <div class="calc-input-group">
+                            <label><i class="fas fa-resistance"></i> Resistencia (R)</label>
+                            <input type="number" id="calcResistance" placeholder="Ej: 100" step="1">
+                            <select id="calcResistanceUnit">
+                                <option value="Ω">Ω</option>
+                                <option value="kΩ">kΩ</option>
+                                <option value="MΩ">MΩ</option>
+                            </select>
+                        </div>
+                        <div class="calc-input-group">
+                            <label><i class="fas fa-fire"></i> Potencia (P)</label>
+                            <input type="number" id="calcPower" placeholder="Ej: 2.5" step="0.1">
+                            <select id="calcPowerUnit">
+                                <option value="W">W</option>
+                                <option value="mW">mW</option>
+                                <option value="kW">kW</option>
+                            </select>
+                        </div>
+                        <div class="calc-buttons">
+                            <button class="calc-btn solve-btn" id="solveBtn">
+                                <i class="fas fa-cogs"></i> Resolver
+                            </button>
+                            <button class="calc-btn clear-btn" id="clearCalcBtn">
+                                <i class="fas fa-eraser"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Area -->
+            <div class="simulation-area">
+                <!-- Circuit Canvas -->
+                <div class="circuit-container">
+                    <h2><i class="fas fa-microchip"></i> Simulación del Circuito</h2>
+                    <canvas id="circuitCanvas" width="600" height="400"></canvas>
+                    <div class="circuit-legend">
+                        <div class="legend-item">
+                            <div class="legend-color battery"></div>
+                            <span>Batería</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color resistor"></div>
+                            <span>Resistencia</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color electron"></div>
+                            <span>Flujo de electrones</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulas and History -->
+                <div class="formulas-history">
+                    <!-- Formulas -->
+                    <div class="formulas-container">
+                        <h3><i class="fas fa-calculator"></i> Fórmulas Aplicadas</h3>
+                        <div class="formula-group">
+                            <div class="formula">
+                                <p class="formula-label">Ley de Ohm:</p>
+                                <p class="formula-equation">V = I × R</p>
+                                <p class="formula-calculation" id="ohmLawCalc">9.00 = 0.1800 × 50</p>
+                            </div>
+                            <div class="formula">
+                                <p class="formula-label">Potencia:</p>
+                                <p class="formula-equation">P = V × I</p>
+                                <p class="formula-calculation" id="powerCalc">1.620 = 9.00 × 0.1800</p>
+                            </div>
+                            <div class="formula">
+                                <p class="formula-label">Corriente:</p>
+                                <p class="formula-equation">I = V / R</p>
+                                <p class="formula-calculation" id="currentCalc">0.1800 = 9.00 / 50</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History or Calculator Results -->
+                    <div class="history-container" id="historyContainer">
+                        <div class="history-header">
+                            <h3><i class="fas fa-chart-line"></i> Historial</h3>
+                            <button class="clear-btn" id="clearHistoryBtn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="history-list" id="historyList">
+                            <p class="empty-history">Sin mediciones guardadas</p>
+                        </div>
+                    </div>
+
+                    <!-- Calculator Results -->
+                    <div class="calculator-results" id="calculatorResults" style="display: none;">
+                        <div class="results-header">
+                            <h3><i class="fas fa-clipboard-check"></i> Resultados</h3>
+                            <button class="clear-btn" id="clearResultsBtn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="results-content" id="resultsContent">
+                            <p class="empty-results">Ingresa valores y haz clic en "Resolver"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Calculator -->
+        <div class="advanced-calculator" id="advancedCalculator" style="display: none;">
+            <h3><i class="fas fa-brain"></i> Calculadora Avanzada de Problemas</h3>
+            
+            <div class="problem-solver">
+                <div class="problem-input">
+                    <h4><i class="fas fa-edit"></i> Ingresa tu problema</h4>
+                    <textarea id="problemText" placeholder="Ej: Si tengo un voltaje de 12V y una resistencia de 4Ω, ¿cuál es la corriente?&#10;Ej: ¿Qué resistencia necesito para obtener 0.5A con 9V?&#10;Ej: Calcular la potencia con V=6V y I=2A" rows="4"></textarea>
+                    
+                    <div class="problem-examples">
+                        <p class="examples-title"><i class="fas fa-lightbulb"></i> Ejemplos:</p>
+                        <div class="example-buttons">
+                            <button class="example-btn" data-example="1">Ejemplo 1</button>
+                            <button class="example-btn" data-example="2">Ejemplo 2</button>
+                            <button class="example-btn" data-example="3">Ejemplo 3</button>
+                            <button class="example-btn" data-example="4">Ejemplo 4</button>
+                        </div>
+                    </div>
+                    
+                    <button class="solve-problem-btn" id="solveProblemBtn">
+                        <i class="fas fa-cogs"></i> Resolver Problema
+                    </button>
+                </div>
+                
+                <div class="problem-output">
+                    <h4><i class="fas fa-file-alt"></i> Solución Detallada</h4>
+                    <div class="solution-container" id="solutionContainer">
+                        <p class="empty-solution">La solución aparecerá aquí...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Educational Info -->
+        <div class="educational-info">
+            <h3><i class="fas fa-lightbulb"></i> Conceptos Clave</h3>
+            <div class="concepts-grid">
+                <div class="concept">
+                    <h4><i class="fas fa-bolt"></i> Voltaje (V)</h4>
+                    <p>La diferencia de potencial eléctrico. Es la "presión" que impulsa los electrones a través del circuito.</p>
+                </div>
+                <div class="concept">
+                    <h4><i class="fas fa-tachometer-alt"></i> Corriente (I)</h4>
+                    <p>El flujo de carga eléctrica medida en Amperios. Aumenta con más voltaje o menos resistencia.</p>
+                </div>
+                <div class="concept">
+                    <h4><i class="fas fa-resistance"></i> Resistencia (R)</h4>
+                    <p>La oposición al flujo de corriente medida en Ohmios. Más resistencia = menos corriente.</p>
+                </div>
+                <div class="concept">
+                    <h4><i class="fas fa-fire"></i> Potencia (P)</h4>
+                    <p>La tasa a la que se consume energía eléctrica medida en Vatios. P = V × I = I² × R = V²/R.</p>
+                </div>
+                <div class="concept">
+                    <h4><i class="fas fa-calculator"></i> Ley de Ohm</h4>
+                    <p>La relación fundamental: V = I × R. Conoce dos valores para calcular el tercero.</p>
+                </div>
+                <div class="concept">
+                    <h4><i class="fas fa-sync-alt"></i> Conversiones</h4>
+                    <p>1 kV = 1000 V, 1 mA = 0.001 A, 1 kΩ = 1000 Ω, 1 kW = 1000 W</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Simulador de Ley de Ohm • 4 Lecciones • 8 Desafíos • Calculadora Avanzada • 
+                <span id="currentMode">Modo Libre</span>
+            </p>
+            <p class="footer-hint">
+                <i class="fas fa-lightbulb"></i>
+                Consejo: En Modo Calculadora, ingresa 2 valores conocidos para calcular los demás automáticamente.
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
